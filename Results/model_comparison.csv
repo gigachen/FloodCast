@@ -1,0 +1,21 @@
+model,accuracy,precision,recall,f1,auc,short,features
+Random Forest — Baseline,0.6721,0.7879,0.6667,0.7222,0.6853,RF,Baseline
+Random Forest — Base+ENSO,0.5574,0.75,0.4615,0.5714,0.6002,RF,Base+ENSO
+Random Forest — Base+IOD,0.6393,0.8148,0.5641,0.6667,0.6748,RF,Base+IOD
+Random Forest — Full,0.5246,0.7778,0.359,0.4912,0.69,RF,Full
+Logistic Regression L1 — Baseline,0.6066,0.7143,0.641,0.6757,0.6632,LR-L1,Baseline
+Logistic Regression L1 — Base+ENSO,0.5574,0.7308,0.4872,0.5846,0.6853,LR-L1,Base+ENSO
+Logistic Regression L1 — Base+IOD,0.5574,0.7308,0.4872,0.5846,0.6702,LR-L1,Base+IOD
+Logistic Regression L1 — Full,0.5902,0.7917,0.4872,0.6032,0.7354,LR-L1,Full
+Logistic Regression L2 — Baseline,0.7049,0.8,0.7179,0.7568,0.7354,LR-L2,Baseline
+Logistic Regression L2 — Base+ENSO,0.4754,0.6522,0.3846,0.4839,0.6375,LR-L2,Base+ENSO
+Logistic Regression L2 — Base+IOD,0.6393,0.7742,0.6154,0.6857,0.7191,LR-L2,Base+IOD
+Logistic Regression L2 — Full,0.5738,0.7826,0.4615,0.5806,0.7436,LR-L2,Full
+SVM Linear — Baseline,0.6393,0.7576,0.641,0.6944,0.701,SVM-Lin,Baseline
+SVM Linear — Base+ENSO,0.5738,0.7826,0.4615,0.5806,0.7121,SVM-Lin,Base+ENSO
+SVM Linear — Base+IOD,0.6885,0.7941,0.6923,0.7397,0.7226,SVM-Lin,Base+IOD
+SVM Linear — Full,0.5902,0.7917,0.4872,0.6032,0.7331,SVM-Lin,Full
+SVM RBF — Baseline,0.4262,1.0,0.1026,0.186,0.2652,SVM-RBF,Baseline
+SVM RBF — Base+ENSO,0.5246,0.7778,0.359,0.4912,0.6725,SVM-RBF,Base+ENSO
+SVM RBF — Base+IOD,0.7377,0.8108,0.7692,0.7895,0.7261,SVM-RBF,Base+IOD
+SVM RBF — Full,0.5738,0.7826,0.4615,0.5806,0.7284,SVM-RBF,Full

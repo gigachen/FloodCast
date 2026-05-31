@@ -1,0 +1,2 @@
+best_model,best_auc,best_f1,best_accuracy,climate_improves,auc_gain,top_climate_feature,best_params_B
+Exp IOD  — Tuned (base + IOD),0.7459,0.6866,0.6557,True,0.0152,DMI_lag2,"{'n_estimators': 351, 'max_depth': 15, 'min_samples_split': 7, 'min_samples_leaf': 7, 'max_features': 'sqrt', 'random_state': 42}"

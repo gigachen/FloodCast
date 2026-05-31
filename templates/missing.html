@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FloodCast — model not loaded</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-left"><div class="mark"><span class="glyph">◆</span><span>FloodCast</span></div></div>
+  <span class="nav-badge" style="color:var(--warning)">Model not loaded</span>
+</nav>
+<header class="hero">
+  <p class="t-eyebrow">Setup required</p>
+  <h1>No model artifacts found.</h1>
+  <p class="sub">Train the model in <span class="t-mono">pipeline.ipynb</span> (Google Colab), then drop the
+  contents of <span class="t-mono">models.zip</span> into a <span class="t-mono">models/</span> folder next to
+  <span class="t-mono">app.py</span>:</p>
+  <div class="card" style="max-width:560px;margin-top:24px">
+    <p class="t-mono" style="color:var(--fg-2);line-height:2">
+      models/best_model.joblib<br>
+      models/deploy_meta.json
+    </p>
+  </div>
+</header>
+</body>
+</html>

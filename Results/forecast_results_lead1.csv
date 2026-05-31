@@ -1,0 +1,5 @@
+experiment,accuracy,f1,auc
+A (no climate),0.623,0.6849,0.7051
+ENSO (+ENSO),0.5738,0.6061,0.6364
+IOD (+IOD),0.6066,0.6364,0.7005
+B (+ENSO+IOD),0.5082,0.5,0.7028

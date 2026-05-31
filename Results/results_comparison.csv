@@ -1,0 +1,9 @@
+model,accuracy,f1,auc
+Exp A    — Baseline (no climate),0.623,0.6761,0.6783
+Exp ENSO — Baseline (base + ENSO),0.5246,0.4912,0.5763
+Exp IOD  — Baseline (base + IOD),0.6066,0.6364,0.6533
+Exp B    — Baseline (base + ENSO + IOD),0.5082,0.4444,0.6434
+Exp A    — Tuned (no climate),0.6393,0.6765,0.69
+Exp ENSO — Tuned (base + ENSO),0.541,0.5172,0.6212
+Exp IOD  — Tuned (base + IOD),0.6557,0.6866,0.7459
+Exp B    — Tuned (base + ENSO + IOD),0.541,0.5,0.7051

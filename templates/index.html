@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FloodCast — Jakarta flood-risk forecast</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <div class="mark"><span class="glyph">◆</span><span>FloodCast</span></div>
+    <div class="nav-links">
+      <a href="#predict">Predict</a>
+      <a href="#about">Model</a>
+    </div>
+  </div>
+  <span class="nav-badge"><span class="dot"></span>Model loaded</span>
+</nav>
+
+<header class="hero">
+  <p class="t-eyebrow">Jakarta · Random Forest + IOD teleconnections</p>
+  <h1>Flood risk, one month ahead.<br><span class="muted">Rainfall and Indian Ocean signals, scored.</span></h1>
+  <p class="sub">Enter the month's hydrometeorology and recent climate-index state. The model returns a calibrated flood probability for DKI Jakarta — in milliseconds.</p>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="predict">
+
+    <!-- ============ INPUT ============ -->
+    <section>
+      <div class="card">
+        <div class="card-head">
+          <p class="t-eyebrow">Seasonality</p>
+          <h3>Target month</h3>
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="month">Month</label></div>
+          <select id="month">
+            {% for m in months %}<option value="{{ loop.index }}"{% if loop.index == 1 %} selected{% endif %}>{{ m }}</option>{% endfor %}
+          </select>
+        </div>
+
+        <div class="example-row">
+          <span class="t-eyebrow" style="width:100%;margin-bottom:2px">Load a real month</span>
+          {% for ex in examples %}
+          <button type="button" class="chip{% if ex.flood_actual %} flood{% endif %}"
+            data-example='{{ ex | tojson }}'>{{ ex.date }}{% if ex.flood_actual %} · flood{% endif %}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% for g in groups %}
+      <div class="card">
+        <div class="card-head">
+          <p class="t-eyebrow">{{ g.eyebrow }}</p>
+          <h3>{{ g.title }}</h3>
+        </div>
+        {% for it in g['items'] %}
+        <div class="field">
+          <div class="field-top">
+            <div>
+              <label for="f-{{ it.key }}">{{ it.label }}</label>
+              {% if it.hint %}<div class="hint">{{ it.hint }}</div>{% endif %}
+            </div>
+            <span class="val" id="v-{{ it.key }}">{{ it.default }}</span>
+          </div>
+          <input type="range" id="f-{{ it.key }}" data-key="{{ it.key }}"
+            min="{{ it.min }}" max="{{ it.max }}" step="{{ it.step }}" value="{{ it.default }}">
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <div class="card">
+        <button class="btn btn-primary" id="predictBtn">Predict flood risk</button>
+      </div>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <aside>
+      <div class="card result" id="resultCard">
+        <div class="card-head">
+          <p class="t-eyebrow">Forecast</p>
+          <h3>Flood probability</h3>
+        </div>
+        <div id="resultEmpty" class="result-empty">Set the inputs, then run a prediction.</div>
+        <div id="resultBody" style="display:none">
+          <div class="gauge">
+            <div class="ring" id="ring"><div class="ring-inner">
+              <span class="pct" id="pct">0%</span>
+              <span class="pct-label">flood probability</span>
+            </div></div>
+            <span class="pill safe" id="pill"><span class="dot"></span><span id="pillText">Low flood risk</span></span>
+          </div>
+
+          <div class="drivers">
+            <p class="t-eyebrow">Top drivers</p>
+            <div id="driverList"></div>
+          </div>
+
+          <div class="meta-foot">
+            <div class="stat"><span class="k">Latency</span><span class="v" id="latency">—</span></div>
+            <div class="stat"><span class="k">Test AUC</span><span class="v">{{ '%.3f' % meta.metrics.auc }}</span></div>
+            <div class="stat"><span class="k">Test F1</span><span class="v">{{ '%.3f' % meta.metrics.f1 }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="about">
+        <div class="card-head">
+          <p class="t-eyebrow">What the model weighs</p>
+          <h3>Global drivers</h3>
+        </div>
+        {% for feat, weight in top_drivers %}
+        <div class="driver">
+          <span class="d-name">{{ feature_labels.get(feat, [feat])[0] }}</span>
+          <span class="d-val">{{ '%.4f' % weight }}</span>
+        </div>
+        {% endfor %}
+        <p class="hint" style="margin-top:12px">{{ meta.best_model_name }} · trained on {{ meta.data_range[0] }} – {{ meta.data_range[1] }}.</p>
+      </div>
+    </aside>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="col">
+    <span class="h">FloodCast</span>
+    <span>Classical ML flood forecasting</span>
+    <span>DKI Jakarta · monthly</span>
+  </div>
+  <div class="col">
+    <span class="h">Model</span>
+    <span>{{ meta.best_model_name }}</span>
+    <span>Accuracy {{ '%.3f' % meta.metrics.accuracy }} · AUC {{ '%.3f' % meta.metrics.auc }}</span>
+  </div>
+  <div class="col">
+    <span class="h">Data</span>
+    <span>BNPB DIBI · CHIRPS · NOAA</span>
+    <span>{{ meta.data_range[0] }} – {{ meta.data_range[1] }}</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
