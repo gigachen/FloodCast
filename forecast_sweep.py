@@ -23,7 +23,7 @@ OUT, MAX_LEAD, N_TRIALS, RS = "Results", 6, 40, 42
 RAIN_LAGS = CLIM_LAGS = 6
 os.makedirs(OUT, exist_ok=True)
 
-raw = pd.read_csv("Merged Dataset/merged_dataset.csv")
+raw = pd.read_csv("Dataset/Merged Dataset/merged_dataset.csv")
 raw["date"] = pd.to_datetime(raw["date"], format="%Y-%m")
 raw = raw.sort_values("date").reset_index(drop=True)
 rain_base = ["rfh", "rfh_avg", "r1h", "r1h_avg", "r3h", "r3h_avg", "rfq", "r1q", "r3q"]

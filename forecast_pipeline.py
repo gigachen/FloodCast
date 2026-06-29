@@ -31,31 +31,26 @@ warnings.filterwarnings("ignore")
 OUT          = "Results"
 os.makedirs(OUT, exist_ok=True)
 
-LEAD         = 1        # forecast horizon in months (1 = next month)
-RAIN_LAGS    = 6        # months of rainfall history available at origin
-CLIM_LAGS    = 6        # months of climate-index history available at origin
+LEAD         = 1
+RAIN_LAGS    = 6
+CLIM_LAGS    = 6
 N_TRIALS     = 50
 RANDOM_STATE = 42
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Feature engineering — everything referenced to the forecast ORIGIN month t
-# ══════════════════════════════════════════════════════════════════════════════
 print("=" * 60)
 print(f"TRUE FORECASTING — predicting flood {LEAD} month(s) ahead")
 print("=" * 60)
 
-df = pd.read_csv("Merged Dataset/merged_dataset.csv")
+df = pd.read_csv("Dataset/Merged Dataset/merged_dataset.csv")
 df["date"] = pd.to_datetime(df["date"], format="%Y-%m")
 df = df.sort_values("date").reset_index(drop=True)
 
 flood_now = (df["flood_count"] > 0).astype(int)
 
-# TARGET: flood LEAD months in the future, aligned to origin row t
 df["flood_target"] = flood_now.shift(-LEAD)
 
 rain_base = ["rfh", "rfh_avg", "r1h", "r1h_avg", "r3h", "r3h_avg", "rfq", "r1q", "r3q"]
 
-# Rainfall history: current origin month (lag0) + lags 1..RAIN_LAGS-1  (all ≤ t)
 rain_cols = []
 for col in rain_base:
     df[f"{col}_lag0"] = df[col]
@@ -64,7 +59,6 @@ for col in rain_base:
         df[f"{col}_lag{lag}"] = df[col].shift(lag)
         rain_cols.append(f"{col}_lag{lag}")
 
-# Climate history: current origin month (lag0) + lags 1..CLIM_LAGS-1 (all ≤ t)
 enso_cols, iod_cols = [], []
 for idx in ["ONI", "SOI", "DMI"]:
     df[f"{idx}_lag0"] = df[idx]
@@ -75,7 +69,6 @@ for idx in ["ONI", "SOI", "DMI"]:
         target_list.append(f"{idx}_lag{lag}")
 climate_cols = enso_cols + iod_cols
 
-# Season of the TARGET month (t + LEAD) — calendar is known in advance, no leakage
 target_month = df["date"].dt.month.shift(-LEAD)
 df["tgt_month_sin"] = np.sin(2 * np.pi * target_month / 12)
 df["tgt_month_cos"] = np.cos(2 * np.pi * target_month / 12)
@@ -88,9 +81,6 @@ print(f"  Records usable        : {len(df)}  ({df['date'].min():%Y-%m} – {df['
 print(f"  Positive (flood ahead): {df['flood_target'].sum()}  |  Negative: {(df['flood_target']==0).sum()}")
 print(f"  Rainfall features     : {len(rain_cols)}  |  Climate features: {len(climate_cols)}\n")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Experiments  (A = no climate, +ENSO, +IOD, B = both)
-# ══════════════════════════════════════════════════════════════════════════════
 FEATURE_SETS = {
     "A (no climate)":   season_cols + rain_cols,
     "ENSO (+ENSO)":     season_cols + rain_cols + enso_cols,
@@ -107,9 +97,6 @@ def split_X(cols):
     X = df[cols]
     return X.iloc[:split], X.iloc[split:]
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Bayesian-optimised Random Forest per experiment
-# ══════════════════════════════════════════════════════════════════════════════
 def make_objective(Xtr, ytr):
     def objective(trial):
         params = dict(
@@ -148,9 +135,6 @@ for name, cols in FEATURE_SETS.items():
     results.append(row | {"_pred": pred})
     print(f"    Acc={row['accuracy']:.4f}  F1={row['f1']:.4f}  AUC={row['auc']:.4f}")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# Summary + research-question answer
-# ══════════════════════════════════════════════════════════════════════════════
 res_df = pd.DataFrame([{k: v for k, v in r.items() if not k.startswith("_")} for r in results])
 print("\n" + "=" * 60)
 print(f"FORECAST RESULTS  (LEAD = {LEAD} month)")
@@ -168,7 +152,6 @@ best_pred = next(r["_pred"] for r in results if r["experiment"] == best["experim
 print(f"\n  Best: {best['experiment']}  (AUC={best['auc']})")
 print(classification_report(y_test, best_pred, target_names=["No Flood", "Flood"]))
 
-# Bar chart
 fig, axes = plt.subplots(1, 3, figsize=(15, 5))
 colors = ["#4C72B0", "#55A868", "#DD8452", "#C44E52"]
 for ax, metric in zip(axes, ["accuracy", "f1", "auc"]):

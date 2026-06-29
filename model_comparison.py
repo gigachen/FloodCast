@@ -30,9 +30,6 @@ N_TRIALS = 50
 RS       = 42
 os.makedirs(OUT, exist_ok=True)
 
-# ══════════════════════════════════════════════════════════════════════════════
-# 1. Feature sets
-# ══════════════════════════════════════════════════════════════════════════════
 df = pd.read_csv("Results/engineered_dataset.csv")
 df["date"] = pd.to_datetime(df["date"])
 df = df.sort_values("date").reset_index(drop=True)
@@ -69,9 +66,6 @@ for name, cols in FEATURE_SETS.items():
     print(f"  {name:<12}: {len(cols)} features")
 print(f"\nTrain / Test : {len(y_train)} / {len(y_test)}  (70/30 chronological)\n")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# 2. Helpers
-# ══════════════════════════════════════════════════════════════════════════════
 def evaluate(name, model, Xtr, Xte, ytr, yte):
     model.fit(Xtr, ytr)
     pred  = model.predict(Xte)
@@ -94,9 +88,6 @@ def run_study(obj_fn, n_trials=N_TRIALS):
     s.optimize(obj_fn, n_trials=n_trials)
     return s.best_params
 
-# ══════════════════════════════════════════════════════════════════════════════
-# 3. Bayesian objectives per model type
-# ══════════════════════════════════════════════════════════════════════════════
 def obj_rf(Xtr, ytr):
     def fn(trial):
         p = dict(
@@ -130,9 +121,6 @@ def obj_svm(Xtr, ytr, kernel):
         return cross_val_score(SVC(**kw), Xtr, ytr, cv=5, scoring="roc_auc").mean()
     return fn
 
-# ══════════════════════════════════════════════════════════════════════════════
-# 4. Run all models on both feature sets
-# ══════════════════════════════════════════════════════════════════════════════
 MODEL_DEFS = [
     ("Random Forest",            "RF"),
     ("Logistic Regression L1",   "LR-L1"),
@@ -178,9 +166,7 @@ for (full_name, short), (label, (Xtr, Xte)) in [
     results.append(res)
     print(f"    Acc={res['accuracy']:.4f}  F1={res['f1']:.4f}  AUC={res['auc']:.4f}")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# 5. Summary
-# ══════════════════════════════════════════════════════════════════════════════
+
 print("\n" + "=" * 70)
 print("FINAL COMPARISON")
 print("=" * 70)
@@ -200,9 +186,6 @@ print(f"\nClassification Report — {best['model']}:")
 print(classification_report(y_test, best_obj["_pred"],
                              target_names=["No Flood","Flood"]))
 
-# ══════════════════════════════════════════════════════════════════════════════
-# 6. Grouped bar chart: Baseline vs Full per model, for AUC / Acc / F1
-# ══════════════════════════════════════════════════════════════════════════════
 model_order  = ["RF", "LR-L1", "LR-L2", "SVM-Lin", "SVM-RBF"]
 feat_order   = ["Baseline", "Base+ENSO", "Base+IOD", "Full"]
 metrics      = ["accuracy", "f1", "auc"]

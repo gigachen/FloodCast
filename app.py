@@ -20,7 +20,6 @@ MODELS_DIR = Path(__file__).parent / "models"
 MODEL_PATH = MODELS_DIR / "best_model.joblib"
 META_PATH = MODELS_DIR / "deploy_meta.json"
 
-# Friendly labels + helper text for each model feature (keeps the UI readable).
 FEATURE_LABELS = {
     "rfh": ("10-day rainfall", "Dekadal rainfall total (mm)"),
     "rfh_avg": ("10-day rainfall — normal", "Long-term average for the dekad (mm)"),
@@ -72,7 +71,6 @@ def build_groups(meta):
             continue
         label, hint = FEATURE_LABELS.get(feat, (feat, ""))
         fm = meta["feature_meta"][feat]
-        # Slider step ~ 1% of the range, rounded to something sensible.
         span = max(fm["max"] - fm["min"], 1e-6)
         step = round(span / 100, 4) or 0.01
         item = {"key": feat, "label": label, "hint": hint,
@@ -92,15 +90,13 @@ def build_groups(meta):
 app = Flask(__name__)
 MODEL, META = load_artifacts()
 
-# Build a SHAP explainer once at startup so each request gets true, signed
-# per-prediction attribution (which feature raised vs. lowered this estimate).
 EXPLAINER = None
 if MODEL is not None:
     try:
         import shap
         EXPLAINER = shap.TreeExplainer(MODEL)
     except Exception:
-        EXPLAINER = None  # fall back to global SHAP weights if shap is unavailable
+        EXPLAINER = None
 
 
 def explain(X):
@@ -108,9 +104,9 @@ def explain(X):
     if EXPLAINER is None:
         return None
     sv = EXPLAINER.shap_values(X)
-    if isinstance(sv, list):          # old API: [class0, class1]
+    if isinstance(sv, list):
         arr = sv[1][0]
-    elif getattr(sv, "ndim", 2) == 3:  # new API: (samples, features, classes)
+    elif getattr(sv, "ndim", 2) == 3:
         arr = sv[0, :, 1]
     else:
         arr = sv[0]
@@ -122,7 +118,6 @@ def index():
     if META is None:
         return render_template("missing.html")
     groups = build_groups(META)
-    # Top global drivers (by SHAP) for the explainer panel.
     shap = META.get("shap_importance", {})
     top_drivers = sorted(shap.items(), key=lambda kv: kv[1], reverse=True)[:6]
     return render_template(
@@ -144,7 +139,6 @@ def predict():
     month = int(payload.get("month", 1))
     values = payload.get("values", {})
 
-    # Assemble the feature vector in the exact training order.
     row = {}
     for feat in META["features"]:
         if feat == "month_sin":
@@ -162,8 +156,6 @@ def predict():
     proba = float(MODEL.predict_proba(X)[0, 1])
     label = "Flood likely" if proba >= 0.5 else "Low flood risk"
 
-    # Per-feature drivers. Prefer true SHAP attribution; fall back to a global-
-    # weight × deviation heuristic if the explainer is unavailable.
     contributions = explain(X)
     if contributions is None:
         weights = META.get("shap_importance", {})
@@ -178,7 +170,7 @@ def predict():
     drivers = []
     for feat, contribution in contributions:
         if feat in ("month_sin", "month_cos"):
-            continue  # seasonality isn't user-actionable; keep the list practical
+            continue
         drivers.append({
             "feature": feat,
             "label": FEATURE_LABELS.get(feat, (feat, ""))[0],
